@@ -1,0 +1,241 @@
+# DOHIP - Decentralized Open Hardware Innovation Platform
+
+A comprehensive DAO (Decentralized Autonomous Organization) smart contract built on the Stacks blockchain for managing open-source hardware projects through community-driven governance and transparent funding mechanisms.
+
+## Overview
+
+DOHIP enables communities to collaboratively fund, govern, and track open-source hardware projects through democratic decision-making. The platform combines weighted voting, transparent treasury management, and milestone tracking to create a robust ecosystem for hardware innovation.
+
+## Core Features
+
+###  Democratic Governance
+- **Weighted Voting System**: Members have voting power proportional to their governance weight
+- **Flexible Proposal Types**: Support for hardware funding, governance changes, and membership updates
+- **Customizable Parameters**: Adjustable quorum and approval thresholds
+
+###  Community Management
+- **Member Registration**: Open registration with customizable governance weights
+- **Activity Tracking**: Monitor member participation, proposals created, and votes cast
+- **Member Administration**: Owner can update weights and deactivate members
+
+###  Treasury Management
+- **Transparent Funding**: Community-controlled treasury for project financing
+- **Contribution Tracking**: Record all treasury contributions
+- **Secure Distribution**: Funding distributed only through successful proposals
+
+###  Project Registry
+- **Project Registration**: Maintainers can register hardware projects
+- **Milestone Tracking**: Record project progress and completed milestones
+- **Funding History**: Complete audit trail of all project funding rounds
+
+## Technical Specifications
+
+### Governance Constants
+
+| Parameter | Default Value | Description |
+|-----------|---------------|-------------|
+| Min Voting Period | 144 blocks (~24 hours) | Minimum duration for proposal voting |
+| Default Quorum | 51% | Minimum participation for valid proposal |
+| Default Approval | 60% | Minimum approval rate for passage |
+| Max Governance Weight | 1,000,000 | Maximum voting weight per member |
+| Max Funding Amount | 100,000,000 | Maximum funding per proposal |
+
+### Error Codes
+
+- `ERR-UNAUTHORIZED (u100)`: Caller lacks required permissions
+- `ERR-MEMBER-NOT-FOUND (u101)`: Member not registered or inactive
+- `ERR-PROPOSAL-NOT-FOUND (u102)`: Invalid proposal ID
+- `ERR-VOTING-PERIOD-EXPIRED (u103)`: Voting period has ended
+- `ERR-VOTING-IN-PROGRESS (u104)`: Voting still active
+- `ERR-DUPLICATE-VOTE (u105)`: Member already voted on proposal
+- `ERR-INSUFFICIENT-FUNDS (u106)`: Treasury lacks required funds
+- `ERR-ALREADY-EXECUTED (u107)`: Proposal already executed
+- `ERR-INVALID-AMOUNT (u108)`: Amount outside valid range
+- `ERR-INVALID-DURATION (u109)`: Duration below minimum
+- `ERR-QUORUM-NOT-MET (u110)`: Insufficient participation
+- `ERR-MEMBER-EXISTS (u111)`: Member already registered
+- `ERR-INVALID-PROPOSAL-TYPE (u112)`: Invalid proposal category
+- `ERR-PROJECT-NOT-FOUND (u113)`: Invalid project ID
+- `ERR-INVALID-INPUT (u114)`: Invalid input parameters
+
+## Usage Guide
+
+### For Members
+
+#### Register as a Member
+```clarity
+(contract-call? .dohip register-member u100)
+```
+Registers the caller with an initial governance weight of 100.
+
+#### Create a Proposal
+```clarity
+(contract-call? .dohip create-proposal
+  "Fund Arduino-based Weather Station"
+  "Develop open-source weather monitoring hardware with API integration"
+  u50000
+  'SP2J6ZY48GV1EZ5V2V5RB9MP66SW86PYKKNRV9EJ7
+  u288
+  "hardware-funding")
+```
+
+#### Cast a Vote
+```clarity
+(contract-call? .dohip cast-vote 
+  u1 
+  true 
+  (some "This project aligns with our sustainability goals"))
+```
+
+#### Execute a Successful Proposal
+```clarity
+(contract-call? .dohip execute-proposal u1)
+```
+
+### For Project Maintainers
+
+#### Register a Hardware Project
+```clarity
+(contract-call? .dohip register-project
+  "Open Weather Station"
+  "Community-built weather monitoring system using Arduino"
+  "Environmental Monitoring")
+```
+
+#### Record Milestone Completion
+```clarity
+(contract-call? .dohip complete-milestone 
+  u1 
+  "PCB design finalized and tested")
+```
+
+### For Contract Owners
+
+#### Update Governance Parameters
+```clarity
+;; Update quorum requirement
+(contract-call? .dohip update-quorum-requirement u55)
+
+;; Update approval threshold
+(contract-call? .dohip update-approval-threshold u65)
+
+;; Update minimum voting duration
+(contract-call? .dohip update-min-voting-duration u200)
+```
+
+#### Manage Members
+```clarity
+;; Update member weight
+(contract-call? .dohip update-member-weight 
+  'SP2J6ZY48GV1EZ5V2V5RB9MP66SW86PYKKNRV9EJ7 
+  u200)
+
+;; Deactivate member
+(contract-call? .dohip deactivate-member 
+  'SP2J6ZY48GV1EZ5V2V5RB9MP66SW86PYKKNRV9EJ7)
+```
+
+## Read-Only Functions
+
+### Query Member Information
+```clarity
+(contract-call? .dohip get-member-info 'SP2J6ZY48GV1EZ5V2V5RB9MP66SW86PYKKNRV9EJ7)
+(contract-call? .dohip is-active-member 'SP2J6ZY48GV1EZ5V2V5RB9MP66SW86PYKKNRV9EJ7)
+(contract-call? .dohip get-member-weight 'SP2J6ZY48GV1EZ5V2V5RB9MP66SW86PYKKNRV9EJ7)
+```
+
+### Query Proposal Information
+```clarity
+(contract-call? .dohip get-proposal-info u1)
+(contract-call? .dohip is-proposal-successful u1)
+(contract-call? .dohip has-voting-ended u1)
+(contract-call? .dohip get-vote-record u1 'SP2J6ZY48GV1EZ5V2V5RB9MP66SW86PYKKNRV9EJ7)
+```
+
+### Query System State
+```clarity
+(contract-call? .dohip get-treasury-balance)
+(contract-call? .dohip get-governance-parameters)
+(contract-call? .dohip get-next-proposal-id)
+```
+
+### Query Project Information
+```clarity
+(contract-call? .dohip get-project-info u1)
+(contract-call? .dohip get-funding-info u1 u1)
+```
+
+## Proposal Lifecycle
+
+1. **Creation**: Active member creates proposal with title, description, funding amount, recipient, and voting duration
+2. **Voting Period**: Members cast weighted votes (for/against) with optional rationale
+3. **Vote Tallying**: System tracks votes-for, votes-against, and total weight voted
+4. **Success Determination**: Proposal succeeds if:
+   - Quorum is met (total weight voted ≥ quorum percentage)
+   - Approval is met (approval rate ≥ approval threshold)
+5. **Execution**: After voting period ends, anyone can execute successful proposals
+6. **Funding Distribution**: For hardware-funding proposals, funds are distributed from treasury to recipient
+
+## Data Structures
+
+### Member Record
+```clarity
+{
+  governance-weight: uint,
+  registration-height: uint,
+  is-active: bool,
+  proposals-created: uint,
+  votes-cast: uint
+}
+```
+
+### Proposal Record
+```clarity
+{
+  title: (string-ascii 100),
+  description: (string-ascii 500),
+  proposer: principal,
+  funding-amount: uint,
+  recipient: principal,
+  created-at-height: uint,
+  voting-ends-at-height: uint,
+  votes-for: uint,
+  votes-against: uint,
+  is-executed: bool,
+  category: (string-ascii 20),
+  total-weight-voted: uint
+}
+```
+
+### Project Record
+```clarity
+{
+  name: (string-ascii 100),
+  description: (string-ascii 500),
+  maintainer: principal,
+  total-funding: uint,
+  is-active: bool,
+  created-at-height: uint,
+  category: (string-ascii 50),
+  milestones-completed: uint
+}
+```
+
+## Security Considerations
+
+- **Input Validation**: All inputs are validated for length, range, and format
+- **Principal Validation**: Prevents use of burn addresses
+- **Duplicate Vote Prevention**: Members cannot vote twice on the same proposal
+- **Execution Guards**: Proposals can only be executed once and after voting ends
+- **Authorization Checks**: Critical functions restricted to contract owner
+- **Treasury Protection**: Funds only distributed through successful proposals
+
+## Future Enhancements
+
+- Integration with actual STX token transfers
+- Multi-signature proposal execution
+- Delegation of voting power
+- Proposal amendments
+- Time-locked funding releases
+- Reputation system based on milestone completion
+- Cross-chain bridge for hardware component sourcing
